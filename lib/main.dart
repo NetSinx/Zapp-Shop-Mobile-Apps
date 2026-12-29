@@ -1,4 +1,32 @@
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'config/supabase_config.dart';
+import 'pages/auth_gate.dart';
+import 'pages/supabase_setup_page.dart';
+import 'services/cart_service.dart';
+import 'services/supabase_cart_repository.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  if (SupabaseConfig.isConfigured) {
+    await Supabase.initialize(
+      url: SupabaseConfig.url,
+      publishableKey: SupabaseConfig.anonKey,
+    );
+    CartService.instance.configureRepository(SupabaseCartRepository());
+  }
+
+  runApp(ZNetShopApp(supabaseConfigured: SupabaseConfig.isConfigured));
+}
+
+class ZNetShopApp extends StatelessWidget {
+  final bool supabaseConfigured;
+
+  const ZNetShopApp({super.key, required this.supabaseConfigured});
+=======
 import 'pages/home_page.dart';
 
 void main() {
@@ -7,6 +35,7 @@ void main() {
 
 class ZNetShopApp extends StatelessWidget {
   const ZNetShopApp({super.key});
+>>>>>>> origin/master
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +61,11 @@ class ZNetShopApp extends StatelessWidget {
           surfaceTintColor: Colors.white,
         ),
       ),
+<<<<<<< HEAD
+      home: supabaseConfigured ? const AuthGate() : const SupabaseSetupPage(),
+=======
       home: const HomePage(),
+>>>>>>> origin/master
     );
   }
 }

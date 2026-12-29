@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/product.dart';
 import '../services/amazon_api_service.dart';
+import '../services/auth_service.dart';
+=======
+
+import '../models/product.dart';
+import '../services/amazon_api_service.dart';
+>>>>>>> origin/master
 import '../services/cart_service.dart';
 import '../widgets/product_card.dart';
 import 'cart_page.dart';
@@ -195,6 +203,20 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+<<<<<<< HEAD
+  Future<void> _signOut() async {
+    try {
+      await AuthService().signOut();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text('Gagal keluar: $error')));
+    }
+  }
+
+=======
+>>>>>>> origin/master
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -224,9 +246,13 @@ class _HomePageState extends State<HomePage> {
                     onPressed: () {
                       Navigator.push(
                         context,
+<<<<<<< HEAD
+                        MaterialPageRoute(builder: (_) => const OrdersPage()),
+=======
                         MaterialPageRoute(
                           builder: (_) => const OrdersPage(),
                         ),
+>>>>>>> origin/master
                       );
                     },
                     icon: Badge(
@@ -240,9 +266,13 @@ class _HomePageState extends State<HomePage> {
                     onPressed: () {
                       Navigator.push(
                         context,
+<<<<<<< HEAD
+                        MaterialPageRoute(builder: (_) => const CartPage()),
+=======
                         MaterialPageRoute(
                           builder: (_) => const CartPage(),
                         ),
+>>>>>>> origin/master
                       );
                     },
                     icon: Badge(
@@ -251,6 +281,29 @@ class _HomePageState extends State<HomePage> {
                       child: const Icon(Icons.shopping_cart_outlined),
                     ),
                   ),
+<<<<<<< HEAD
+                  PopupMenuButton<String>(
+                    tooltip: 'Akun',
+                    onSelected: (value) {
+                      if (value == 'sign_out') _signOut();
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        enabled: false,
+                        child: Text(
+                          Supabase.instance.client.auth.currentUser?.email ??
+                              'Akun pengguna',
+                        ),
+                      ),
+                      const PopupMenuItem(
+                        value: 'sign_out',
+                        child: Text('Keluar'),
+                      ),
+                    ],
+                    icon: const Icon(Icons.account_circle_outlined),
+                  ),
+=======
+>>>>>>> origin/master
                 ],
               );
             },
@@ -476,8 +529,12 @@ class _HomePageState extends State<HomePage> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
+<<<<<<< HEAD
+                            builder: (_) => ProductDetailPage(product: product),
+=======
                             builder: (_) =>
                                 ProductDetailPage(product: product),
+>>>>>>> origin/master
                           ),
                         );
                       },

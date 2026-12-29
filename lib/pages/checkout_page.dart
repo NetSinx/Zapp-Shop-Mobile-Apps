@@ -22,6 +22,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
   ];
 
   String _selectedPayment = _paymentMethods.first;
+<<<<<<< HEAD
+  bool _isSubmitting = false;
+=======
+>>>>>>> origin/master
 
   @override
   void dispose() {
@@ -36,11 +40,40 @@ class _CheckoutPageState extends State<CheckoutPage> {
     final cart = CartService.instance;
     if (cart.items.isEmpty) return;
 
+<<<<<<< HEAD
+    setState(() {
+      _isSubmitting = true;
+    });
+    late final OrderRecord order;
+    try {
+      order = await cart.placeOrder(
+        customerName: _nameController.text,
+        shippingAddress: _addressController.text,
+        paymentMethod: _selectedPayment,
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text('Gagal membuat pesanan: $error')),
+          );
+      }
+      return;
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
+=======
     final order = cart.placeOrder(
       customerName: _nameController.text,
       shippingAddress: _addressController.text,
       paymentMethod: _selectedPayment,
     );
+>>>>>>> origin/master
 
     if (!mounted) return;
 
@@ -235,9 +268,15 @@ class _CheckoutPageState extends State<CheckoutPage> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: FilledButton.icon(
+<<<<<<< HEAD
+            onPressed: _isSubmitting ? null : _submitOrder,
+            icon: const Icon(Icons.check_circle_outline_rounded),
+            label: Text(_isSubmitting ? 'Menyimpan...' : 'Buat Pesanan'),
+=======
             onPressed: _submitOrder,
             icon: const Icon(Icons.check_circle_outline_rounded),
             label: const Text('Buat Pesanan'),
+>>>>>>> origin/master
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
             ),
