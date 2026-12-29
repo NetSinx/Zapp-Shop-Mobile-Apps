@@ -5,13 +5,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:z_net_shop/config/api_config.dart';
+<<<<<<< HEAD
 import 'package:z_net_shop/models/cart_item.dart';
+=======
+>>>>>>> origin/master
 import 'package:z_net_shop/models/product.dart';
 import 'package:z_net_shop/pages/home_page.dart';
 import 'package:z_net_shop/pages/product_detail_page.dart';
 import 'package:z_net_shop/services/amazon_api_service.dart';
 import 'package:z_net_shop/services/cart_service.dart';
+<<<<<<< HEAD
 import 'package:z_net_shop/services/cart_repository.dart';
+=======
+>>>>>>> origin/master
 
 void main() {
   const samplePayload = {
@@ -184,12 +190,20 @@ void main() {
   });
 
   group('CartService & Simulasi Order', () {
+<<<<<<< HEAD
     setUp(() async {
       CartService.instance.useRepositoryForTesting(_MemoryCartRepository());
       await CartService.instance.loadForUser('test-user');
     });
 
     test('tambah keranjang, ubah jumlah, dan checkout', () async {
+=======
+    setUp(() {
+      CartService.instance.resetAll();
+    });
+
+    test('tambah keranjang, ubah jumlah, dan checkout tanpa login', () {
+>>>>>>> origin/master
       final cart = CartService.instance;
       const product = Product(
         asin: 'B08N5WRWNW',
@@ -197,16 +211,28 @@ void main() {
         price: '\$1,299.00',
       );
 
+<<<<<<< HEAD
       await cart.addToCart(product);
       await cart.addToCart(product);
+=======
+      cart.addToCart(product);
+      cart.addToCart(product);
+>>>>>>> origin/master
       expect(cart.totalItems, 2);
       expect(cart.totalAmount, 2598.0);
       expect(CartService.formatUsd(cart.totalAmount), '\$2,598.00');
 
+<<<<<<< HEAD
       await cart.updateQuantity(product.asin, -1);
       expect(cart.totalItems, 1);
 
       final order = await cart.placeOrder(
+=======
+      cart.updateQuantity(product.asin, -1);
+      expect(cart.totalItems, 1);
+
+      final order = cart.placeOrder(
+>>>>>>> origin/master
         customerName: 'Budi Santoso',
         shippingAddress: 'Jl. Merdeka No. 10',
         paymentMethod: 'E-Wallet (QRIS)',
@@ -218,6 +244,7 @@ void main() {
       expect(cart.orders.length, 1);
     });
 
+<<<<<<< HEAD
     test('keranjang dimuat kembali khusus untuk pengguna yang sama', () async {
       final cart = CartService.instance;
       const product = Product(
@@ -255,6 +282,8 @@ void main() {
       },
     );
 
+=======
+>>>>>>> origin/master
     testWidgets(
       'ProductDetailScreen menampilkan tombol Keranjang dan Beli Sekarang (tanpa tombol Amazon)',
       (tester) async {
@@ -273,7 +302,11 @@ void main() {
         expect(find.text('Beli Sekarang'), findsOneWidget);
 
         await tester.tap(find.text('Keranjang'));
+<<<<<<< HEAD
         await tester.pumpAndSettle();
+=======
+        await tester.pump();
+>>>>>>> origin/master
         expect(CartService.instance.totalItems, 1);
       },
     );
@@ -290,6 +323,7 @@ class _TestHomeWrapper extends StatelessWidget {
     return HomePage(apiService: service);
   }
 }
+<<<<<<< HEAD
 
 class _MemoryCartRepository implements CartRepository {
   final Map<String, Map<String, CartItem>> _itemsByUser = {};
@@ -319,3 +353,5 @@ class _MemoryCartRepository implements CartRepository {
     _itemsByUser.remove(userId);
   }
 }
+=======
+>>>>>>> origin/master

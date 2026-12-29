@@ -36,7 +36,10 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   http: ^1.7.0
+<<<<<<< HEAD
   supabase_flutter: ^2.18.6
+=======
+>>>>>>> origin/master
 
 dev_dependencies:
   flutter_test:

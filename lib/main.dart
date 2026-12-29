@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config/supabase_config.dart';
@@ -25,6 +26,16 @@ class ZNetShopApp extends StatelessWidget {
   final bool supabaseConfigured;
 
   const ZNetShopApp({super.key, required this.supabaseConfigured});
+=======
+import 'pages/home_page.dart';
+
+void main() {
+  runApp(const ZNetShopApp());
+}
+
+class ZNetShopApp extends StatelessWidget {
+  const ZNetShopApp({super.key});
+>>>>>>> origin/master
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +61,11 @@ class ZNetShopApp extends StatelessWidget {
           surfaceTintColor: Colors.white,
         ),
       ),
+<<<<<<< HEAD
       home: supabaseConfigured ? const AuthGate() : const SupabaseSetupPage(),
+=======
+      home: const HomePage(),
+>>>>>>> origin/master
     );
   }
 }
