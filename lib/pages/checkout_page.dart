@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/cart_service.dart';
-import 'orders_page.dart';
+import 'payment_page.dart';
 
 class CheckoutPage extends StatefulWidget {
   const CheckoutPage({super.key});
@@ -15,17 +15,30 @@ class _CheckoutPageState extends State<CheckoutPage> {
   final _nameController = TextEditingController();
   final _addressController = TextEditingController();
 
-  static const List<String> _paymentMethods = [
-    'Transfer Bank (Virtual Account)',
-    'E-Wallet (QRIS)',
-    'COD (Bayar di Tempat)',
+  static const List<({PaymentType type, String label, IconData icon})>
+  _paymentMethods = [
+    (
+      type: PaymentType.virtualAccount,
+      label: 'Transfer Bank (Virtual Account)',
+      icon: Icons.account_balance_rounded,
+    ),
+    (
+      type: PaymentType.qris,
+      label: 'E-Wallet (QRIS)',
+      icon: Icons.qr_code_2_rounded,
+    ),
+    (
+      type: PaymentType.cod,
+      label: 'COD (Bayar di Tempat)',
+      icon: Icons.local_shipping_outlined,
+    ),
   ];
 
-  String _selectedPayment = _paymentMethods.first;
-<<<<<<< HEAD
-  bool _isSubmitting = false;
-=======
->>>>>>> origin/master
+  PaymentType _selectedPaymentType = PaymentType.virtualAccount;
+
+  String get _selectedPaymentLabel => _paymentMethods
+      .firstWhere((m) => m.type == _selectedPaymentType)
+      .label;
 
   @override
   void dispose() {
@@ -34,93 +47,20 @@ class _CheckoutPageState extends State<CheckoutPage> {
     super.dispose();
   }
 
-  Future<void> _submitOrder() async {
+  void _proceedToPayment() {
     if (!_formKey.currentState!.validate()) return;
+    if (CartService.instance.items.isEmpty) return;
 
-    final cart = CartService.instance;
-    if (cart.items.isEmpty) return;
-
-<<<<<<< HEAD
-    setState(() {
-      _isSubmitting = true;
-    });
-    late final OrderRecord order;
-    try {
-      order = await cart.placeOrder(
-        customerName: _nameController.text,
-        shippingAddress: _addressController.text,
-        paymentMethod: _selectedPayment,
-      );
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text('Gagal membuat pesanan: $error')),
-          );
-      }
-      return;
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-        });
-      }
-    }
-=======
-    final order = cart.placeOrder(
-      customerName: _nameController.text,
-      shippingAddress: _addressController.text,
-      paymentMethod: _selectedPayment,
-    );
->>>>>>> origin/master
-
-    if (!mounted) return;
-
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) {
-        return AlertDialog(
-          icon: const Icon(
-            Icons.check_circle_rounded,
-            color: Colors.green,
-            size: 48,
-          ),
-          title: const Text('Pesanan Berhasil Dibuat'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Order ID: ${order.orderId}',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              Text('Total: ${CartService.formatUsd(order.totalAmount)}'),
-              const SizedBox(height: 6),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-                Navigator.of(context).popUntil((route) => route.isFirst);
-              },
-              child: const Text('Ke Katalog'),
-            ),
-            FilledButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (_) => const OrdersPage()),
-                  (route) => route.isFirst,
-                );
-              },
-              child: const Text('Lihat Pesanan'),
-            ),
-          ],
-        );
-      },
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PaymentPage(
+          customerName: _nameController.text.trim(),
+          shippingAddress: _addressController.text.trim(),
+          paymentType: _selectedPaymentType,
+          paymentMethodLabel: _selectedPaymentLabel,
+        ),
+      ),
     );
   }
 
@@ -177,7 +117,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
               },
             ),
             const SizedBox(height: 20),
-
             Text(
               'Metode Pembayaran',
               style: theme.textTheme.titleMedium?.copyWith(
@@ -189,20 +128,20 @@ class _CheckoutPageState extends State<CheckoutPage> {
               spacing: 8,
               runSpacing: 8,
               children: _paymentMethods.map((method) {
-                final selected = _selectedPayment == method;
+                final selected = _selectedPaymentType == method.type;
                 return ChoiceChip(
-                  label: Text(method),
+                  avatar: Icon(method.icon, size: 18),
+                  label: Text(method.label),
                   selected: selected,
                   onSelected: (_) {
                     setState(() {
-                      _selectedPayment = method;
+                      _selectedPaymentType = method.type;
                     });
                   },
                 );
               }).toList(),
             ),
             const SizedBox(height: 20),
-
             Text(
               'Ringkasan Pesanan',
               style: theme.textTheme.titleMedium?.copyWith(
@@ -268,15 +207,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: FilledButton.icon(
-<<<<<<< HEAD
-            onPressed: _isSubmitting ? null : _submitOrder,
-            icon: const Icon(Icons.check_circle_outline_rounded),
-            label: Text(_isSubmitting ? 'Menyimpan...' : 'Buat Pesanan'),
-=======
-            onPressed: _submitOrder,
-            icon: const Icon(Icons.check_circle_outline_rounded),
-            label: const Text('Buat Pesanan'),
->>>>>>> origin/master
+            onPressed: _proceedToPayment,
+            icon: const Icon(Icons.payment_rounded),
+            label: const Text('Lanjut ke Pembayaran'),
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
             ),

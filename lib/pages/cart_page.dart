@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-<<<<<<< HEAD
 
 import '../services/cart_service.dart';
+import '../utils/error_messages.dart';
 import 'checkout_page.dart';
 
 Future<void> _runCartAction(
@@ -15,16 +15,11 @@ Future<void> _runCartAction(
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text('Gagal memperbarui keranjang: $error')),
+        SnackBar(content: Text(friendlyErrorMessage(error))),
       );
   }
 }
 
-=======
-import '../services/cart_service.dart';
-import 'checkout_page.dart';
-
->>>>>>> origin/master
 class CartPage extends StatelessWidget {
   const CartPage({super.key});
 
@@ -45,11 +40,7 @@ class CartPage extends StatelessWidget {
               return IconButton(
                 tooltip: 'Kosongkan Keranjang',
                 icon: const Icon(Icons.delete_sweep_outlined),
-<<<<<<< HEAD
                 onPressed: () => _runCartAction(context, cart.clearCart),
-=======
-                onPressed: () => cart.clearCart(),
->>>>>>> origin/master
               );
             },
           ),
@@ -119,12 +110,8 @@ class CartPage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         padding: const EdgeInsets.all(6),
-<<<<<<< HEAD
                         child:
                             product.photoUrl != null &&
-=======
-                        child: product.photoUrl != null &&
->>>>>>> origin/master
                                 product.photoUrl!.isNotEmpty
                             ? Image.network(
                                 product.photoUrl!,
@@ -165,15 +152,10 @@ class CartPage extends StatelessWidget {
                               children: [
                                 _QtyButton(
                                   icon: Icons.remove,
-<<<<<<< HEAD
                                   onPressed: () => _runCartAction(
                                     context,
                                     () => cart.updateQuantity(product.asin, -1),
                                   ),
-=======
-                                  onPressed: () =>
-                                      cart.updateQuantity(product.asin, -1),
->>>>>>> origin/master
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
@@ -188,15 +170,10 @@ class CartPage extends StatelessWidget {
                                 ),
                                 _QtyButton(
                                   icon: Icons.add,
-<<<<<<< HEAD
                                   onPressed: () => _runCartAction(
                                     context,
                                     () => cart.updateQuantity(product.asin, 1),
                                   ),
-=======
-                                  onPressed: () =>
-                                      cart.updateQuantity(product.asin, 1),
->>>>>>> origin/master
                                 ),
                                 const Spacer(),
                                 IconButton(
@@ -205,15 +182,10 @@ class CartPage extends StatelessWidget {
                                     Icons.delete_outline,
                                     color: colorScheme.error,
                                   ),
-<<<<<<< HEAD
                                   onPressed: () => _runCartAction(
                                     context,
                                     () => cart.removeFromCart(product.asin),
                                   ),
-=======
-                                  onPressed: () =>
-                                      cart.removeFromCart(product.asin),
->>>>>>> origin/master
                                 ),
                               ],
                             ),
@@ -271,13 +243,7 @@ class CartPage extends StatelessWidget {
                     onPressed: () {
                       Navigator.push(
                         context,
-<<<<<<< HEAD
                         MaterialPageRoute(builder: (_) => const CheckoutPage()),
-=======
-                        MaterialPageRoute(
-                          builder: (_) => const CheckoutPage(),
-                        ),
->>>>>>> origin/master
                       );
                     },
                     icon: const Icon(Icons.payment_rounded),

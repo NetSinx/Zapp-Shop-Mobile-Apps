@@ -1,60 +1,22 @@
 import 'package:flutter/foundation.dart';
 
-<<<<<<< HEAD
 import '../models/cart_item.dart';
+import '../models/order_record.dart';
 import '../models/product.dart';
 import 'cart_repository.dart';
-=======
-import '../models/product.dart';
 
-class CartItem {
-  final Product product;
-  int quantity;
-
-  CartItem({required this.product, this.quantity = 1});
-
-  double get unitPrice => CartService.parsePrice(product.price);
-  double get subtotal => unitPrice * quantity;
-}
->>>>>>> origin/master
-
-class OrderRecord {
-  final String orderId;
-  final DateTime createdAt;
-  final String customerName;
-  final String shippingAddress;
-  final String paymentMethod;
-  final List<CartItem> items;
-  final double totalAmount;
-  final String status;
-
-  const OrderRecord({
-    required this.orderId,
-    required this.createdAt,
-    required this.customerName,
-    required this.shippingAddress,
-    required this.paymentMethod,
-    required this.items,
-    required this.totalAmount,
-    this.status = 'Diproses',
-  });
-}
+export '../models/order_record.dart';
 
 class CartService extends ChangeNotifier {
   CartService._();
 
   static final CartService instance = CartService._();
 
-<<<<<<< HEAD
   CartRepository? _repository;
   final List<CartItem> _items = [];
   final List<OrderRecord> _orders = [];
   String? _userId;
   int _sessionGeneration = 0;
-=======
-  final List<CartItem> _items = [];
-  final List<OrderRecord> _orders = [];
->>>>>>> origin/master
 
   List<CartItem> get items => List.unmodifiable(_items);
   List<OrderRecord> get orders => List.unmodifiable(_orders);
@@ -64,7 +26,9 @@ class CartService extends ChangeNotifier {
   double get totalAmount =>
       _items.fold(0.0, (sum, item) => sum + item.subtotal);
 
-<<<<<<< HEAD
+  double get totalOrderSpent =>
+      _orders.fold(0.0, (sum, order) => sum + order.totalAmount);
+
   Future<void> loadForUser(String userId) async {
     final repository = _requireRepository();
     final generation = ++_sessionGeneration;
@@ -74,12 +38,18 @@ class CartService extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final loadedItems = await repository.loadCart(userId);
+      final results = await Future.wait([
+        repository.loadCart(userId),
+        repository.loadOrders(userId),
+      ]);
       if (generation != _sessionGeneration) return;
       _userId = userId;
       _items
         ..clear()
-        ..addAll(loadedItems);
+        ..addAll(results[0] as List<CartItem>);
+      _orders
+        ..clear()
+        ..addAll(results[1] as List<OrderRecord>);
       notifyListeners();
     } catch (_) {
       if (generation == _sessionGeneration) {
@@ -87,6 +57,16 @@ class CartService extends ChangeNotifier {
       }
       rethrow;
     }
+  }
+
+  Future<void> refreshOrders() async {
+    final userId = _requireUserId();
+    final loadedOrders = await _requireRepository().loadOrders(userId);
+    if (_userId != userId) return;
+    _orders
+      ..clear()
+      ..addAll(loadedOrders);
+    notifyListeners();
   }
 
   void clearForSignOut() {
@@ -117,19 +97,10 @@ class CartService extends ChangeNotifier {
       _items[index].quantity = updatedItem.quantity;
     } else {
       _items.add(updatedItem);
-=======
-  void addToCart(Product product) {
-    final index = _items.indexWhere((e) => e.product.asin == product.asin);
-    if (index >= 0) {
-      _items[index].quantity += 1;
-    } else {
-      _items.add(CartItem(product: product));
->>>>>>> origin/master
     }
     notifyListeners();
   }
 
-<<<<<<< HEAD
   Future<void> updateQuantity(String asin, int delta) async {
     final userId = _requireUserId();
     final repository = _requireRepository();
@@ -150,22 +121,10 @@ class CartService extends ChangeNotifier {
       await repository.saveCartItem(userId, updatedItem);
       if (_userId != userId) return;
       item.quantity = nextQuantity;
-=======
-  void updateQuantity(String asin, int delta) {
-    final index = _items.indexWhere((e) => e.product.asin == asin);
-    if (index < 0) return;
-
-    final nextQty = _items[index].quantity + delta;
-    if (nextQty <= 0) {
-      _items.removeAt(index);
-    } else {
-      _items[index].quantity = nextQty;
->>>>>>> origin/master
     }
     notifyListeners();
   }
 
-<<<<<<< HEAD
   Future<void> removeFromCart(String asin) async {
     final userId = _requireUserId();
     await _requireRepository().removeCartItem(userId, asin);
@@ -178,23 +137,16 @@ class CartService extends ChangeNotifier {
     final userId = _requireUserId();
     await _requireRepository().clearCart(userId);
     if (_userId != userId) return;
-=======
-  void removeFromCart(String asin) {
-    _items.removeWhere((e) => e.product.asin == asin);
-    notifyListeners();
-  }
-
-  void clearCart() {
->>>>>>> origin/master
     _items.clear();
     notifyListeners();
   }
 
-<<<<<<< HEAD
   Future<OrderRecord> placeOrder({
     required String customerName,
     required String shippingAddress,
     required String paymentMethod,
+    String? paymentReference,
+    String status = 'Lunas',
   }) async {
     final userId = _requireUserId();
     final repository = _requireRepository();
@@ -202,49 +154,35 @@ class CartService extends ChangeNotifier {
       throw StateError('Keranjang kosong.');
     }
 
-=======
-  OrderRecord placeOrder({
-    required String customerName,
-    required String shippingAddress,
-    required String paymentMethod,
-  }) {
->>>>>>> origin/master
     final now = DateTime.now();
     final orderId =
         'ZAPP-${now.millisecondsSinceEpoch.toString().substring(7)}';
     final copiedItems = _items
-<<<<<<< HEAD
         .map((item) => CartItem(product: item.product, quantity: item.quantity))
         .toList();
-=======
-        .map((e) => CartItem(product: e.product, quantity: e.quantity))
-        .toList();
-
->>>>>>> origin/master
     final order = OrderRecord(
       orderId: orderId,
       createdAt: now,
       customerName: customerName.trim(),
       shippingAddress: shippingAddress.trim(),
       paymentMethod: paymentMethod,
+      paymentReference: paymentReference,
       items: copiedItems,
       totalAmount: totalAmount,
+      status: status,
     );
 
-<<<<<<< HEAD
+    await repository.saveOrder(userId, order);
     await repository.clearCart(userId);
     if (_userId != userId) {
       throw StateError('Sesi pengguna berubah. Silakan coba kembali.');
     }
-=======
->>>>>>> origin/master
     _orders.insert(0, order);
     _items.clear();
     notifyListeners();
     return order;
   }
 
-<<<<<<< HEAD
   @visibleForTesting
   void useRepositoryForTesting(CartRepository repository) {
     _repository = repository;
@@ -259,15 +197,11 @@ class CartService extends ChangeNotifier {
   void resetAll() {
     _sessionGeneration++;
     _userId = null;
-=======
-  void resetAll() {
->>>>>>> origin/master
     _items.clear();
     _orders.clear();
     notifyListeners();
   }
 
-<<<<<<< HEAD
   String _requireUserId() {
     final userId = _userId;
     if (userId == null) {
@@ -284,8 +218,6 @@ class CartService extends ChangeNotifier {
     return repository;
   }
 
-=======
->>>>>>> origin/master
   static double parsePrice(String? rawPrice) {
     if (rawPrice == null || rawPrice.isEmpty) return 0.0;
     final cleaned = rawPrice.replaceAll(RegExp(r'[^0-9.]'), '');

@@ -4,20 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:z_net_shop/config/api_config.dart';
-<<<<<<< HEAD
 import 'package:z_net_shop/models/cart_item.dart';
-=======
->>>>>>> origin/master
 import 'package:z_net_shop/models/product.dart';
 import 'package:z_net_shop/pages/home_page.dart';
+import 'package:z_net_shop/pages/payment_page.dart';
 import 'package:z_net_shop/pages/product_detail_page.dart';
 import 'package:z_net_shop/services/amazon_api_service.dart';
-import 'package:z_net_shop/services/cart_service.dart';
-<<<<<<< HEAD
+import 'package:z_net_shop/services/auth_service.dart';
 import 'package:z_net_shop/services/cart_repository.dart';
-=======
->>>>>>> origin/master
+import 'package:z_net_shop/services/cart_service.dart';
+import 'package:z_net_shop/utils/error_messages.dart';
 
 void main() {
   const samplePayload = {
@@ -190,20 +188,12 @@ void main() {
   });
 
   group('CartService & Simulasi Order', () {
-<<<<<<< HEAD
     setUp(() async {
       CartService.instance.useRepositoryForTesting(_MemoryCartRepository());
       await CartService.instance.loadForUser('test-user');
     });
 
     test('tambah keranjang, ubah jumlah, dan checkout', () async {
-=======
-    setUp(() {
-      CartService.instance.resetAll();
-    });
-
-    test('tambah keranjang, ubah jumlah, dan checkout tanpa login', () {
->>>>>>> origin/master
       final cart = CartService.instance;
       const product = Product(
         asin: 'B08N5WRWNW',
@@ -211,28 +201,16 @@ void main() {
         price: '\$1,299.00',
       );
 
-<<<<<<< HEAD
       await cart.addToCart(product);
       await cart.addToCart(product);
-=======
-      cart.addToCart(product);
-      cart.addToCart(product);
->>>>>>> origin/master
       expect(cart.totalItems, 2);
       expect(cart.totalAmount, 2598.0);
       expect(CartService.formatUsd(cart.totalAmount), '\$2,598.00');
 
-<<<<<<< HEAD
       await cart.updateQuantity(product.asin, -1);
       expect(cart.totalItems, 1);
 
       final order = await cart.placeOrder(
-=======
-      cart.updateQuantity(product.asin, -1);
-      expect(cart.totalItems, 1);
-
-      final order = cart.placeOrder(
->>>>>>> origin/master
         customerName: 'Budi Santoso',
         shippingAddress: 'Jl. Merdeka No. 10',
         paymentMethod: 'E-Wallet (QRIS)',
@@ -244,7 +222,6 @@ void main() {
       expect(cart.orders.length, 1);
     });
 
-<<<<<<< HEAD
     test('keranjang dimuat kembali khusus untuk pengguna yang sama', () async {
       final cart = CartService.instance;
       const product = Product(
@@ -281,9 +258,6 @@ void main() {
         expect(cart.items.single.product.asin, product.asin);
       },
     );
-
-=======
->>>>>>> origin/master
     testWidgets(
       'ProductDetailScreen menampilkan tombol Keranjang dan Beli Sekarang (tanpa tombol Amazon)',
       (tester) async {
@@ -302,12 +276,101 @@ void main() {
         expect(find.text('Beli Sekarang'), findsOneWidget);
 
         await tester.tap(find.text('Keranjang'));
-<<<<<<< HEAD
         await tester.pumpAndSettle();
-=======
-        await tester.pump();
->>>>>>> origin/master
         expect(CartService.instance.totalItems, 1);
+      },
+    );
+
+    test('validasi PIN verifikasi email di AuthService', () {
+      expect(AuthService.isValidEmailPin('1234'), isTrue);
+      expect(AuthService.isValidEmailPin('123456'), isTrue);
+      expect(AuthService.isValidEmailPin('123'), isFalse);
+      expect(AuthService.isValidEmailPin('123456789'), isFalse);
+      expect(AuthService.isValidEmailPin('12ab'), isFalse);
+    });
+
+    test('friendlyErrorMessage menerjemahkan AuthApiException ke bahasa user', () {
+      const invalidCreds = AuthApiException(
+        'Invalid login credentials',
+        statusCode: '400',
+        code: 'invalid_credentials',
+      );
+      expect(
+        friendlyErrorMessage(invalidCreds),
+        'Email atau kata sandi salah. Silakan periksa kembali.',
+      );
+
+      const otpExpired = AuthApiException(
+        'Token has expired or is invalid',
+        statusCode: '403',
+        code: 'otp_expired',
+      );
+      expect(
+        friendlyErrorMessage(otpExpired),
+        contains('PIN verifikasi salah atau sudah kedaluwarsa'),
+      );
+    });
+
+    test('histori belanja dimuat kembali untuk pengguna yang sama', () async {
+      final cart = CartService.instance;
+      const product = Product(
+        asin: 'B0ORDER1',
+        title: 'Monitor 27 Inch 4K',
+        price: '\$499.00',
+      );
+
+      await cart.addToCart(product);
+      await cart.placeOrder(
+        customerName: 'Siti Aminah',
+        shippingAddress: 'Jl. Sudirman No. 5',
+        paymentMethod: 'Transfer Bank VA (BCA)',
+        paymentReference: 'VA BCA • 3901 1111 2222 3333',
+        status: 'Lunas',
+      );
+
+      cart.clearForSignOut();
+      expect(cart.orders, isEmpty);
+
+      await cart.loadForUser('test-user');
+      expect(cart.orders.length, 1);
+      expect(cart.orders.first.status, 'Lunas');
+      expect(
+        cart.orders.first.paymentReference,
+        'VA BCA • 3901 1111 2222 3333',
+      );
+    });
+
+    testWidgets(
+      'PaymentPage menampilkan VA acak / QRIS dan tombol Konfirmasi Pembayaran',
+      (tester) async {
+        const product = Product(
+          asin: 'B0PAY1',
+          title: 'Mechanical Keyboard',
+          price: '\$120.00',
+        );
+        await CartService.instance.addToCart(product);
+
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: PaymentPage(
+              customerName: 'Andi',
+              shippingAddress: 'Jl. Diponegoro No. 1',
+              paymentType: PaymentType.qris,
+              paymentMethodLabel: 'E-Wallet (QRIS)',
+            ),
+          ),
+        );
+
+        expect(find.text('Scan QRIS Zapp Shop'), findsOneWidget);
+        expect(find.text('Konfirmasi Pembayaran'), findsOneWidget);
+
+        await tester.tap(find.text('Konfirmasi Pembayaran'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Pembayaran Berhasil'), findsOneWidget);
+        expect(CartService.instance.orders.length, 1);
+        expect(CartService.instance.orders.first.status, 'Lunas');
+        expect(CartService.instance.items, isEmpty);
       },
     );
   });
@@ -323,10 +386,10 @@ class _TestHomeWrapper extends StatelessWidget {
     return HomePage(apiService: service);
   }
 }
-<<<<<<< HEAD
 
 class _MemoryCartRepository implements CartRepository {
   final Map<String, Map<String, CartItem>> _itemsByUser = {};
+  final Map<String, List<OrderRecord>> _ordersByUser = {};
 
   @override
   Future<List<CartItem>> loadCart(String userId) async {
@@ -352,6 +415,14 @@ class _MemoryCartRepository implements CartRepository {
   Future<void> clearCart(String userId) async {
     _itemsByUser.remove(userId);
   }
+
+  @override
+  Future<List<OrderRecord>> loadOrders(String userId) async {
+    return List<OrderRecord>.from(_ordersByUser[userId] ?? const []);
+  }
+
+  @override
+  Future<void> saveOrder(String userId, OrderRecord order) async {
+    _ordersByUser.putIfAbsent(userId, () => []).insert(0, order);
+  }
 }
-=======
->>>>>>> origin/master

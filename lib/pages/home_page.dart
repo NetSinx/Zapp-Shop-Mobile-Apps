@@ -1,16 +1,11 @@
 import 'package:flutter/material.dart';
-<<<<<<< HEAD
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/product.dart';
 import '../services/amazon_api_service.dart';
 import '../services/auth_service.dart';
-=======
-
-import '../models/product.dart';
-import '../services/amazon_api_service.dart';
->>>>>>> origin/master
 import '../services/cart_service.dart';
+import '../utils/error_messages.dart';
 import '../widgets/product_card.dart';
 import 'cart_page.dart';
 import 'orders_page.dart';
@@ -121,7 +116,7 @@ class _HomePageState extends State<HomePage> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = 'Terjadi kesalahan: $e';
+        _errorMessage = friendlyErrorMessage(e);
         _isAuthError = false;
         _isNotFoundError = false;
         _isLoading = false;
@@ -203,7 +198,6 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-<<<<<<< HEAD
   Future<void> _signOut() async {
     try {
       await AuthService().signOut();
@@ -211,12 +205,11 @@ class _HomePageState extends State<HomePage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('Gagal keluar: $error')));
+        ..showSnackBar(
+          SnackBar(content: Text(friendlyErrorMessage(error))),
+        );
     }
   }
-
-=======
->>>>>>> origin/master
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -226,11 +219,36 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.blue,
-        title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        title: Row(
           children: [
-            Text('Zapp Shop', style: TextStyle(fontWeight: FontWeight.bold)),
-            Text('Katalog Produk Elektronik', style: TextStyle(fontSize: 12)),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset(
+                'assets/images/zapp_logo.png',
+                width: 34,
+                height: 34,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const Icon(
+                  Icons.shopping_bag_rounded,
+                  color: Colors.white,
+                  size: 28,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Zapp Shop',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  'Katalog Produk Elektronik',
+                  style: TextStyle(fontSize: 12),
+                ),
+              ],
+            ),
           ],
         ),
         actions: [
@@ -246,13 +264,7 @@ class _HomePageState extends State<HomePage> {
                     onPressed: () {
                       Navigator.push(
                         context,
-<<<<<<< HEAD
                         MaterialPageRoute(builder: (_) => const OrdersPage()),
-=======
-                        MaterialPageRoute(
-                          builder: (_) => const OrdersPage(),
-                        ),
->>>>>>> origin/master
                       );
                     },
                     icon: Badge(
@@ -266,13 +278,7 @@ class _HomePageState extends State<HomePage> {
                     onPressed: () {
                       Navigator.push(
                         context,
-<<<<<<< HEAD
                         MaterialPageRoute(builder: (_) => const CartPage()),
-=======
-                        MaterialPageRoute(
-                          builder: (_) => const CartPage(),
-                        ),
->>>>>>> origin/master
                       );
                     },
                     icon: Badge(
@@ -281,7 +287,6 @@ class _HomePageState extends State<HomePage> {
                       child: const Icon(Icons.shopping_cart_outlined),
                     ),
                   ),
-<<<<<<< HEAD
                   PopupMenuButton<String>(
                     tooltip: 'Akun',
                     onSelected: (value) {
@@ -302,8 +307,6 @@ class _HomePageState extends State<HomePage> {
                     ],
                     icon: const Icon(Icons.account_circle_outlined),
                   ),
-=======
->>>>>>> origin/master
                 ],
               );
             },
@@ -529,12 +532,7 @@ class _HomePageState extends State<HomePage> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-<<<<<<< HEAD
                             builder: (_) => ProductDetailPage(product: product),
-=======
-                            builder: (_) =>
-                                ProductDetailPage(product: product),
->>>>>>> origin/master
                           ),
                         );
                       },

@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-<<<<<<< HEAD
 
-=======
->>>>>>> origin/master
 import '../models/product.dart';
 import '../services/cart_service.dart';
+import '../utils/error_messages.dart';
 import 'cart_page.dart';
 import 'checkout_page.dart';
 
@@ -13,7 +11,6 @@ class ProductDetailPage extends StatelessWidget {
 
   const ProductDetailPage({super.key, required this.product});
 
-<<<<<<< HEAD
   Future<void> _addToCart(BuildContext context) async {
     try {
       await CartService.instance.addToCart(product);
@@ -22,15 +19,11 @@ class ProductDetailPage extends StatelessWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(content: Text('Gagal menyimpan keranjang: $error')),
+          SnackBar(content: Text(friendlyErrorMessage(error))),
         );
       return;
     }
     if (!context.mounted) return;
-=======
-  void _addToCart(BuildContext context) {
-    CartService.instance.addToCart(product);
->>>>>>> origin/master
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -49,7 +42,6 @@ class ProductDetailPage extends StatelessWidget {
       );
   }
 
-<<<<<<< HEAD
   Future<void> _buyNow(BuildContext context) async {
     try {
       await CartService.instance.addToCart(product);
@@ -58,15 +50,11 @@ class ProductDetailPage extends StatelessWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(content: Text('Gagal menyimpan keranjang: $error')),
+          SnackBar(content: Text(friendlyErrorMessage(error))),
         );
       return;
     }
     if (!context.mounted) return;
-=======
-  void _buyNow(BuildContext context) {
-    CartService.instance.addToCart(product);
->>>>>>> origin/master
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const CheckoutPage()),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/cart_service.dart';
+import '../utils/error_messages.dart';
 import 'home_page.dart';
 import 'login_page.dart';
 
@@ -34,7 +35,7 @@ class _AuthGateState extends State<AuthGate> {
       onError: (Object error, StackTrace stackTrace) {
         if (!mounted) return;
         setState(() {
-          _cartError = 'Gagal memperbarui sesi login: $error';
+          _cartError = friendlyErrorMessage(error);
           _isLoadingCart = false;
         });
       },
@@ -81,7 +82,7 @@ class _AuthGateState extends State<AuthGate> {
       if (!mounted || _session?.user.id != userId) return;
       setState(() {
         _isLoadingCart = false;
-        _cartError = 'Keranjang gagal dimuat: $error';
+        _cartError = friendlyErrorMessage(error);
       });
     }
   }
